@@ -1,0 +1,46 @@
+.filter-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 35px;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.filter-selects {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.custom-select {
+  padding: 10px 18px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-dark);
+  background-color: var(--white);
+  cursor: pointer;
+  outline: none;
+}
+
+.custom-select:focus {
+  border-color: var(--primary);
+}
+
+.custom-input {
+  padding: 10px 18px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 14px;
+  min-width: 220px;
+  outline: none;
+}
+
+.custom-input:focus {
+  border-color: var(--primary);
+}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import PrimaryButton from '../components/common/PrimaryButton';
 import { mockProducts } from '../data/mockProducts';
 import '../styles/HomePage.css'; 
@@ -6,6 +7,7 @@ import '../styles/ProductCard.css';
 
 const HomePage = () => {
   const [showExtra, setShowExtra] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <div>
@@ -91,14 +93,17 @@ const HomePage = () => {
       <section>
         <h2 className="section-title">You may like</h2>
         <div className="product-grid">
-          {mockProducts.map((item) => (
+          {mockProducts.slice(0, 3).map((item) => (
             <div className="product-card" key={item.id}>
               <img src={item.image} alt={item.name} />
               <h3>{item.name}</h3>
               <p>{item.description}</p>
               <div className="card-bottom">
                 <span className="product-price">${item.price}</span>
-                <PrimaryButton text="Shop Now" />
+                <PrimaryButton 
+                  text="Shop Now" 
+                  onClick={() => navigate('/catalog')} 
+                />
               </div>
             </div>
           ))}

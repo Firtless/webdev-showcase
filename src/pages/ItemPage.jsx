@@ -1,0 +1,88 @@
+import React, { useContext, useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ProductsContext } from '../context/ProductsContext';
+import PrimaryButton from '../components/common/PrimaryButton';
+import Select from '../components/common/Select';
+import '../styles/ItemPage.css';
+
+const ItemPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { products } = useContext(ProductsContext);
+
+  const [quantity, setQuantity] = useState(1);
+  const [potSize, setPotSize] = useState('Medium (6")');
+
+  const product = products.find((item) => item.id === Number(id));
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
+
+  if (!product) {
+    return (
+      <div className="item-not-found">
+        <h2>Plant not found</h2>
+        <PrimaryButton text="Go back" onClick={() => navigate('/catalog')} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="item-page">
+      <div className="item-main">
+        <div className="item-image-box">
+          <img src={product.image} alt={product.name} />
+        </div>
+
+        <div className="item-details">
+          <div className="item-tags">
+            <span className="item-tag">{product.category}</span>
+            <span className="item-tag dark">{product.light}</span>
+          </div>
+
+          <h1>{product.name}</h1>
+          <p className="item-description">{product.description}</p>
+
+          <div className="item-options">
+            <div className="option-group">
+              <label>Quantity</label>
+              <input
+                type="number"
+                min="1"
+                value={quantity}
+                onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
+                className="custom-input quantity-input"
+              />
+            </div>
+
+            <div className="option-group">
+              <label>Pot Size</label>
+              <Select
+                defaultOption='Small (4")'
+                options={['Medium (6")', 'Large (10")']}
+                value={potSize}
+                onChange={(e) => setPotSize(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="item-footer-bar">
+        <div className="item-price">Price: ${product.price * quantity}</div>
+        <div className="item-actions">
+          <button className="secondary-btn" onClick={() => navigate(-1)}>
+            Go back
+          </button>
+          <PrimaryButton
+            text="Add to cart"
+            onClick={() => alert(`Added ${quantity}x ${product.name} to cart!`)}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ItemPage;

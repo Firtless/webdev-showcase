@@ -1,23 +1,28 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { ProductsProvider } from './context/ProductsContext';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
+import CatalogPage from './pages/CatalogPage';
+import ItemPage from './pages/ItemPage';
 
 function App() {
   return (
-    <Router>
-      <div className="app-container">
-        <Header />
-        <main>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/catalog" element={<div>Catalog Page Coming Next</div>} />
-            <Route path="/item/:id" element={<div>Item Page Coming Next</div>} />
-          </Routes>
-        </main>
-        <Footer />
-      </div>
-    </Router>
+    <ProductsProvider>
+      <Router>
+        <div className="app-container">
+          <Header />
+          <main>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/catalog" element={<CatalogPage />} />
+              <Route path="/item/:id" element={<ItemPage />} />
+            </Routes>
+          </main>
+          <Footer />
+        </div>
+      </Router>
+    </ProductsProvider>
   );
 }
 
