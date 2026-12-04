@@ -1,46 +1,35 @@
-import React, { useContext, useState, useEffect } from 'react';
-import { ProductsContext } from '../context/ProductsContext';
+import React, { useState, useEffect } from 'react';
+import { getProducts } from '../api/productsApi';
 import FilterBar from '../components/catalog/FilterBar';
 import ProductCard from '../components/common/ProductCard';
+import Loader from '../components/common/Loader';
 import '../styles/CatalogPage.css';
 
 const CatalogPage = () => {
-  const { products } = useContext(ProductsContext);
-
+  const [products, setProducts] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [category, setCategory] = useState('');
   const [light, setLight] = useState('');
   const [sortBy, setSortBy] = useState('');
-  const [filteredProducts, setFilteredProducts] = useState(products);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    let result = [...products];
+    const fetchFilteredProducts = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const data = await getProducts({ category, light, sortBy });
+        setProducts(data);
+      } catch (err) {
+        setError('Could not load plants. Make sure the backend server is running.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-    if (searchTerm.trim() !== '') {
-      const query = searchTerm.toLowerCase();
-      result = result.filter(
-        (item) =>
-          item.name.toLowerCase().includes(query) ||
-          item.description.toLowerCase().includes(query)
-      );
-    }
-
-    if (category !== '') {
-      result = result.filter((item) => item.category === category);
-    }
-
-    if (light !== '') {
-      result = result.filter((item) => item.light === light);
-    }
-
-    if (sortBy === 'Price: Low to High') {
-      result.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'Price: High to Low') {
-      result.sort((a, b) => b.price - a.price);
-    }
-
-    setFilteredProducts(result);
-  }, [products, searchTerm, category, light, sortBy]);
+    fetchFilteredProducts();
+  }, [category, light, sortBy]);
 
   const handleReset = () => {
     setSearchTerm('');
@@ -48,6 +37,15 @@ const CatalogPage = () => {
     setLight('');
     setSortBy('');
   };
+
+  const filteredProducts = products.filter((item) => {
+    if (searchTerm.trim() === '') return true;
+    const query = searchTerm.toLowerCase();
+    return (
+      item.name.toLowerCase().includes(query) ||
+      item.description.toLowerCase().includes(query)
+    );
+  });
 
   return (
     <div className="catalog-page">
@@ -63,7 +61,11 @@ const CatalogPage = () => {
         onReset={handleReset}
       />
 
-      {filteredProducts.length > 0 ? (
+      {isLoading ? (
+        <Loader />
+      ) : error ? (
+        <p className="no-results">{error}</p>
+      ) : filteredProducts.length > 0 ? (
         <div className="catalog-grid">
           {filteredProducts.map((item) => (
             <ProductCard key={item.id} product={item} />

@@ -1,23 +1,41 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ProductsContext } from '../context/ProductsContext';
+import { getProductById } from '../api/productsApi';
 import PrimaryButton from '../components/common/PrimaryButton';
 import Select from '../components/common/Select';
+import Loader from '../components/common/Loader';
 import '../styles/ItemPage.css';
 
 const ItemPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { products } = useContext(ProductsContext);
 
+  const [product, setProduct] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [potSize, setPotSize] = useState('Medium (6")');
 
-  const product = products.find((item) => item.id === Number(id));
-
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    const fetchProduct = async () => {
+      setIsLoading(true);
+      try {
+        const data = await getProductById(id);
+        setProduct(data);
+      } catch (error) {
+        setProduct(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProduct();
   }, [id]);
+
+  if (isLoading) {
+    return <Loader />;
+  }
 
   if (!product) {
     return (

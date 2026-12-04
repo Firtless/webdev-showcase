@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ProductsContext } from '../context/ProductsContext';
 import PrimaryButton from '../components/common/PrimaryButton';
-import { mockProducts } from '../data/mockProducts';
-import '../styles/HomePage.css'; 
-import '../styles/ProductCard.css'; 
+import Loader from '../components/common/Loader';
+import '../styles/HomePage.css';
+import '../styles/ProductCard.css';
 
 const HomePage = () => {
   const [showExtra, setShowExtra] = useState(false);
   const navigate = useNavigate();
+  const { products, isLoading } = useContext(ProductsContext);
 
   return (
     <div>
@@ -18,7 +20,8 @@ const HomePage = () => {
           
           <PrimaryButton 
             text={showExtra ? "Show Less" : "Show More"} 
-            onClick={() => setShowExtra(!showExtra)} />
+            onClick={() => setShowExtra(!showExtra)} 
+          />
           
           {showExtra && (
             <div className="view-more-content">
@@ -60,10 +63,11 @@ const HomePage = () => {
 
           <div className="col-card col-wide">
             <div>
-               <span className="badge">New</span>
-               <h3 className="collection-title-wide">Large<br/>Monstera</h3>
+              <span className="badge">New</span>
+              <h3 className="collection-title-wide">Large<br/>Monstera</h3>
             </div>
-            <img className="large-monstera-img"
+            <img 
+              className="large-monstera-img"
               src="https://images.unsplash.com/photo-1604866830513-d54766457f45?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" 
               alt="Large Monstera" 
             />
@@ -92,22 +96,26 @@ const HomePage = () => {
 
       <section>
         <h2 className="section-title">You may like</h2>
-        <div className="product-grid">
-          {mockProducts.slice(0, 3).map((item) => (
-            <div className="product-card" key={item.id}>
-              <img src={item.image} alt={item.name} />
-              <h3>{item.name}</h3>
-              <p>{item.description}</p>
-              <div className="card-bottom">
-                <span className="product-price">${item.price}</span>
-                <PrimaryButton 
-                  text="Shop Now" 
-                  onClick={() => navigate('/catalog')} 
-                />
+        {isLoading ? (
+          <Loader />
+        ) : (
+          <div className="product-grid">
+            {products.slice(0, 3).map((item) => (
+              <div className="product-card" key={item.id}>
+                <img src={item.image} alt={item.name} />
+                <h3>{item.name}</h3>
+                <p>{item.description}</p>
+                <div className="card-bottom">
+                  <span className="product-price">${item.price}</span>
+                  <PrimaryButton 
+                    text="Shop Now" 
+                    onClick={() => navigate('/catalog')} 
+                  />
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );
