@@ -1,8 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import '../../styles/Header.css';
 
 const Header = () => {
+  const cartItems = useSelector((state) => state.cartItems);
+  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
   return (
     <header>
       <div className="header-top">
@@ -21,13 +25,17 @@ const Header = () => {
           <Link to="/catalog" className="header-icon-link" aria-label="Search plants">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </Link>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+          <Link to="/cart" className="header-icon-link cart-icon-link" aria-label="Shopping cart">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
+          </Link>
         </div>
       </div>
 
       <nav className="header-nav">
         <Link to="/">Home</Link>
         <Link to="/catalog">Shop</Link>
+        <Link to="/cart">Cart</Link>
         <Link to="#">Blog</Link>
         <Link to="#">Contact</Link>
       </nav>

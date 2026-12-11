@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { getProductById } from '../api/productsApi';
+import { addToCart } from '../redux/actions';
 import PrimaryButton from '../components/common/PrimaryButton';
 import Select from '../components/common/Select';
 import Loader from '../components/common/Loader';
@@ -9,11 +11,13 @@ import '../styles/ItemPage.css';
 const ItemPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const [product, setProduct] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [potSize, setPotSize] = useState('Medium (6")');
+  const [added, setAdded] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -32,6 +36,13 @@ const ItemPage = () => {
 
     fetchProduct();
   }, [id]);
+
+  const handleAddToCart = () => {
+    const selectedPot = potSize || 'Small (4")';
+    dispatch(addToCart(product, quantity, selectedPot));
+    setAdded(true);
+    setTimeout(() => setAdded(false), 900);
+  };
 
   if (isLoading) {
     return <Loader />;
@@ -94,8 +105,8 @@ const ItemPage = () => {
             Go back
           </button>
           <PrimaryButton
-            text="Add to cart"
-            onClick={() => alert(`Added ${quantity}x ${product.name} to cart!`)}
+            text={added ? 'Added to cart ✓' : 'Add to cart'}
+            onClick={handleAddToCart}
           />
         </div>
       </div>
